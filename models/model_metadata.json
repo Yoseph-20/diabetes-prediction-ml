@@ -1,0 +1,97 @@
+{
+  "project_name": "Diabetes Prediction Project",
+  "problem_type": "Binary Classification",
+  "dataset": {
+    "name": "Diabetes Dataset",
+    "source": "Pima Indians Diabetes Dataset",
+    "target_column": "Outcome",
+    "class_distribution": {
+      "0": "Non-Diabetic",
+      "1": "Diabetic"
+    }
+  },
+  "preprocessing": {
+    "missing_value_handling": {
+      "strategy": "Median Imputation",
+      "columns": [
+        "Glucose",
+        "BloodPressure",
+        "SkinThickness",
+        "Insulin",
+        "BMI"
+      ],
+      "note": "Zero values treated as missing where physiologically implausible"
+    },
+    "outlier_treatment": {
+      "method": "IQR Winsorization",
+      "bounds": "Q1 - 1.5*IQR to Q3 + 1.5*IQR"
+    },
+    "transformations": {
+      "log_transformed_features": [
+        "Age",
+        "DiabetesPedigreeFunction",
+        "Pregnancies"
+      ],
+      "skewness_threshold": 0.75
+    },
+    "feature_engineering": {
+      "new_features": [
+        "Age_Glucose"
+      ],
+      "description": "Interaction feature capturing combined effect of age and glucose"
+    },
+    "scaling": {
+      "method": "StandardScaler"
+    },
+    "feature_reduction": {
+      "method": "VarianceThreshold",
+      "threshold": 0.01
+    },
+    "class_balancing": {
+      "method": "Random Oversampling",
+      "applied_to": "Training set only"
+    }
+  },
+  "model": {
+    "model_name": "RandomForestClassifier",
+    "framework": "scikit-learn",
+    "baseline_model": "LogisticRegression",
+    "hyperparameter_tuning": {
+      "method": "GridSearchCV",
+      "cv_strategy": "StratifiedKFold",
+      "scoring_metric": "F1"
+    }
+  },
+  "evaluation": {
+    "metrics_used": [
+      "Accuracy",
+      "Precision",
+      "Recall",
+      "F1-score",
+      "ROC-AUC"
+    ],
+    "cross_validation": {
+      "type": "Stratified K-Fold",
+      "folds": 5
+    },
+    "best_model_performance": {
+      "f1_score": 0.82,
+      "roc_auc": 0.89
+    }
+  },
+  "artifacts": {
+    "trained_model": "models/final_model.pkl",
+    "preprocessing_pipeline": "models/preprocessing.pkl",
+    "evaluation_figures": [
+      "reports/figures/confusion_matrix.png",
+      "reports/figures/roc_curve.png",
+      "reports/figures/precision_recall_curve.png",
+      "reports/figures/feature_importance.png"
+    ],
+    "evaluation_report": "reports/evaluation_results.pdf"
+  },
+  "deployment": {
+    "framework": "Streamlit",
+    "entry_point": "src/app/streamlit_app.py"
+  }
+}
